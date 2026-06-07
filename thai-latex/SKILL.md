@@ -13,18 +13,24 @@ locale + stacked-mark leading). Get that right and everything else is preference
 
 1. **Check the toolchain FIRST** (see *Setup* below). A correct `.tex` is useless if the
    user cannot compile it. Detect what is installed before writing anything.
-2. **Run the interview** to resolve the document profile and the cross-cutting knobs.
-   The full interview script and decision table are in
-   [`reference/thai-doc-knowledge.md`](reference/thai-doc-knowledge.md) §9. Ask only what
-   changes the output; default the rest and state the defaults.
+2. **Run the interview** to resolve the document profile and the cross-cutting knobs. The
+   full script and decision table are in
+   [`reference/profiles-and-interview.md`](reference/profiles-and-interview.md) §9. **Always
+   explicitly ask about font & base size and paragraph style** — state the defaults but make
+   the user confirm or override them, never pick silently. For everything else, ask only
+   what changes the output; default the rest and state the defaults.
 3. **Generate** from the engine preamble (`assets/preamble-minimal.tex`) plus the profile
-   overrides in reference §8.
-4. **Run the pre-flight checklist** (reference §11) before declaring the document done —
-   it now also covers orphan/widow pages, figure-caption co-location, and artifact cleanup.
+   overrides in [`reference/profiles-and-interview.md`](reference/profiles-and-interview.md)
+   §8, the layout recipes in [`reference/layout.md`](reference/layout.md), and the component
+   recipes in [`reference/components.md`](reference/components.md) as needed.
+4. **Run the pre-flight checklist**
+   ([`reference/troubleshooting-preflight.md`](reference/troubleshooting-preflight.md) §11)
+   before declaring the document done — it covers orphan/widow pages, figure-caption
+   co-location, and artifact cleanup.
 5. **After a successful render**, clean up `.aux`/`.log`/`.toc`/... by default (the user
    only asked for a PDF) — but ask first if they're mid-debugging or use an IDE/`latexmk`
-   workflow that benefits from keeping them. See reference §13 for what each file is, the
-   default cleanup commands, and when to keep them instead.
+   workflow that benefits from keeping them. See [`reference/cleanup.md`](reference/cleanup.md)
+   for what each file is, the default cleanup commands, and when to keep them instead.
 
 ## The non-negotiable engine (every Thai document, identical)
 
@@ -42,17 +48,18 @@ locale + stacked-mark leading). Get that right and everything else is preference
 \renewcommand{\contentsname}{สารบัญ}              % Thai caption names
 ```
 
-Three facts make this mandatory (reference §1): Thai has **no spaces between words** (needs
-the ICU locale to find breaks), **stacked vertical marks** (needs increased leading), and
-requires **OpenType shaping** (needs a Unicode engine — XeLaTeX). Caveats: **LuaLaTeX is not
-a drop-in** (`\XeTeXlinebreaklocale` is XeTeX-only); **skip polyglossia/babel** with TH
-Sarabun New (the DIP/SIPA build tags marks under Latin script). See reference §2.
+Three facts make this mandatory: Thai has **no spaces between words** (needs the ICU locale
+to find breaks), **stacked vertical marks** (needs increased leading), and requires
+**OpenType shaping** (needs a Unicode engine — XeLaTeX). Caveats: **LuaLaTeX is not a
+drop-in** (`\XeTeXlinebreaklocale` is XeTeX-only); **skip polyglossia/babel** with TH
+Sarabun New (the DIP/SIPA build tags marks under Latin script). Why each line above exists,
+plus the caveats in full: [`reference/engine.md`](reference/engine.md).
 
 ## Writing Thai text correctly
 
 - No spaces *inside* Thai words; one space *around* embedded English/numbers/acronyms.
 - Era is the classic bug: Buddhist Era (พ.ศ.) = **CE + 543** (2026 CE = 2569 BE). Confirm.
-- Full rules in reference §3.
+- Full rules: [`reference/writing-and-rhythm.md`](reference/writing-and-rhythm.md) §3.
 
 ## Setup — checking and installing the toolchain
 
@@ -70,7 +77,7 @@ offer.
     install). macOS: `brew install --cask mactex-no-gui`. Linux: `sudo apt install texlive-xetex`.
     The `scripts/setup-*` files automate this and re-verify.
 - **Fonts:** the four TH Sarabun New TTFs are bundled in the project's `fonts/` dir, so there
-  is **no font-install step**. Always ship them (reference §2).
+  is **no font-install step**. Always ship them ([`reference/engine.md`](reference/engine.md)).
 - **Missing LaTeX packages** (fontspec, geometry, titlesec, …): MiKTeX **auto-installs on
   first compile**; TeX Live full already has them. So they do not need pre-installing.
 - **Strawberry Perl is optional, not required.** It is only needed if the user wants
@@ -78,18 +85,32 @@ offer.
 
 See `reference/SETUP.md` for the full decision tree, per-OS commands, and verification.
 
-## Reference map (load on demand — progressive disclosure)
+## Reference map (load only the file you need — true progressive disclosure)
 
-- [`reference/thai-doc-knowledge.md`](reference/thai-doc-knowledge.md) — the complete
-  knowledge base: §2 engine, §3 text rules, §4 vertical rhythm, §5 geometry, §6 headings/TOC,
-  §7 component recipes (title page, signature block, tables, figures, appendix), §8 the six
-  document-type profiles, §9 interview + decision rules, §10 troubleshooting, §11 pre-flight.
+Each file below is small and single-topic; read the one relevant to the step you're on
+rather than a combined knowledge base.
+
+- [`reference/engine.md`](reference/engine.md) — why the engine is mandatory, why each
+  preamble line exists, LuaLaTeX/polyglossia caveats, the asset checklist.
+- [`reference/writing-and-rhythm.md`](reference/writing-and-rhythm.md) — §3 text rules
+  (spacing, era, numerals), §4 leading, paragraph styles, widow/orphan fixes.
+- [`reference/layout.md`](reference/layout.md) — §5 page geometry & numbering, §6
+  headings/headers/TOC with Thai labels.
+- [`reference/components.md`](reference/components.md) — §7 recipes: title page, info
+  lines, signature block, repeating sections, tables, figures, appendix.
+- [`reference/profiles-and-interview.md`](reference/profiles-and-interview.md) — §8 the
+  six document-type profiles, §9 interview script + decision table.
+- [`reference/troubleshooting-preflight.md`](reference/troubleshooting-preflight.md) —
+  §10 symptom→cause→fix, §11 the pre-flight checklist.
+- [`reference/cleanup.md`](reference/cleanup.md) — §13 build artifacts: what they are,
+  default cleanup commands, when to keep them.
 - [`reference/SETUP.md`](reference/SETUP.md) — toolchain install for every OS + Overleaf.
 - [`assets/preamble-minimal.tex`](assets/preamble-minimal.tex) — the distilled engine; start
-  a new document here, then add profile overrides.
+  a new document here, then add profile overrides. (This is the canonical copy-paste
+  preamble — don't re-derive it from prose elsewhere.)
 - `assets/fonts/README.md` — where to get the four TH Sarabun New TTFs and how to bundle them.
 
-## Troubleshooting (top symptoms — full list in reference §10)
+## Troubleshooting (top symptoms — full list in troubleshooting-preflight.md §10)
 
 - Thai runs off the right margin / no wrapping → missing `\XeTeXlinebreaklocale "th"` or
   compiled with pdflatex → use xelatex, ensure the locale line is present.
@@ -97,6 +118,6 @@ See `reference/SETUP.md` for the full decision tree, per-OS commands, and verifi
   the TTFs exist, compile with xelatex.
 - Year off by 543 → BE/CE confusion → BE = CE + 543.
 - A page/chapter ends with just 1–2 stray lines, or a figure lands on a different page
-  than the paragraph that introduces it → see reference §4.3 / §7.6 — fix the cause
-  (reflow text, relocate the float, `\widowpenalty`/`\raggedbottom`), don't paper over it
-  with raw `\vspace`.
+  than the paragraph that introduces it → see writing-and-rhythm.md §4.3 / components.md §7.6
+  — fix the cause (reflow text, relocate the float, `\widowpenalty`/`\raggedbottom`), don't
+  paper over it with raw `\vspace`.

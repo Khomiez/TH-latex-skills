@@ -29,4 +29,4 @@ TH Sarabun New is released by Thailand's DIP/SIPA as a **free national font**. C
 
 If you prefer a font that ships a proper Thai OpenType script (so polyglossia works), the
 knowledge base notes **Noto Serif Thai** and **Sarabun (Google Fonts)** as alternatives —
-see `reference/thai-doc-knowledge.md` §8 cross-cutting knobs.
+see `reference/profiles-and-interview.md` §8 cross-cutting knobs.

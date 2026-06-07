@@ -1,20 +1,9 @@
-# Toolchain setup — what Thai LaTeX actually needs
+# Toolchain setup — per-OS install paths
 
-This answers the most common question: *"What do I have to install before this works, and can
-the skill do it for me?"*
-
-## What is and isn't required
-
-| Thing | Required? | Notes |
-|---|---|---|
-| **A XeLaTeX engine** | **Yes** | Ships *inside* MiKTeX or TeX Live — `xelatex` is **not** a separate download. |
-| **TH Sarabun New TTFs** | **Yes** | Bundled in each project's `fonts/` dir → no system font install. See `assets/fonts/`. |
-| LaTeX packages (fontspec, geometry, titlesec, fancyhdr, tocloft, …) | Auto | MiKTeX **auto-installs on first compile**; TeX Live *full* already has them. Do **not** pre-install. |
-| **Strawberry Perl** | **Optional** | Only needed for `latexmk` automation **on MiKTeX**. Compiling `xelatex` directly **twice** needs no Perl. TeX Live on Windows bundles its own Perl. |
-| polyglossia / babel | No | Skipped on purpose with TH Sarabun New — the engine drives Thai via `fontspec` + ICU locale. |
-
-**Bottom line:** the only hard requirement is *a XeLaTeX engine* + *the bundled fonts*.
-Everything else is automatic or optional.
+> The "what's required vs optional" summary (XeLaTeX is bundled in MiKTeX/TeX Live, fonts
+> ship in `fonts/`, packages auto-install, Perl is optional) already lives in `SKILL.md`'s
+> *Setup* section — this file picks up where that leaves off: the actual per-OS commands,
+> the install-path choices, and how to verify the result.
 
 ## Can the skill install it automatically?
 
