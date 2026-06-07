@@ -156,6 +156,20 @@ stretch, then override *locally* where you want it tight — e.g. a signature bl
 `parskip` by itself imposes the modern style (zero indent + vertical space); the hybrid
 re-adds the 1.5cm indent on top of a small parskip. Expose this as a user choice.
 
+**4.3 Widows, orphans & short trailing pages.** A page (or chapter) that ends with just
+1–2 lines reads as a layout defect to most Thai-report readers — always check for these
+before declaring a document done, and fix the *cause*, not just the symptom:
+- Set `\widowpenalty=10000` and `\clubpenalty=10000` in the preamble so LaTeX refuses to
+  strand a paragraph's first/last line alone at a page boundary — it reflows instead.
+- `\raggedbottom` lets pages end at their natural content height instead of stretching
+  glue to fill — often the real fix for a near-empty trailing page.
+- If a chapter/section ends with a stray line or two, the fix is usually content-level:
+  tighten a paragraph, merge a short closing paragraph into the one before it, or use
+  `\enlargethispage{\baselineskip}` / `\pagebreak[0..4]` to nudge the break — never force
+  it with raw `\vspace` hacks that crumble when content changes.
+- Re-render and re-check after every fix — moving one paragraph can cascade and create a
+  new orphan two pages later.
+
 ---
 
 ## 5. Page geometry & numbering
@@ -278,6 +292,15 @@ define the structure **once** and call it per unit — don't copy-paste. Skeleto
   ```
 - **Side-by-side images:** two `\begin{minipage}[t]{0.46\linewidth}` separated by `\hfill`,
   each with its own sub-caption. The caption label is Thai via `\figurename` → "รูปที่ 5".
+- **Image and caption must render on the same page — always.** A `figure` is already an
+  atomic float, so `\includegraphics` + `\caption{...}` inside one `\begin{figure}[H]...
+  \end{figure}` will never split *by themselves*. The split most readers actually hit is
+  the **paragraph that introduces the figure getting separated from it** (text on page N,
+  figure alone on page N+1). After every render, check each figure against the paragraph
+  that refers to it (`รูปที่ x.x แสดง...`); if they've drifted apart, move the `figure`
+  block to immediately follow the referring sentence (Thai reports rarely want floats to
+  drift far from their citation — `[H]` keeps it literal, so placement in the source *is*
+  placement on the page).
 
 ### 7.7 Appendix
 ```latex
@@ -344,6 +367,9 @@ then echo the resolved spec before generating:**
 8. Binding? (yes → widen left margin to 1.5in.)
 9. Page-number position: top-right | top-centre | bottom-centre?
 10. Assets: logo/letterhead image? bibliography needed (which style)?
+11. After compiling, keep the build artifacts (`.aux`/`.log`/`.toc`/...) or clean up?
+    → **default: clean up** (most users only want the PDF); keep them only if the user
+    plans to debug compile warnings or run `latexmk`/incremental builds (see §13).
 
 **Decision rules (answer → LaTeX):**
 
@@ -399,6 +425,12 @@ The **ALWAYS** row is the non-negotiable Thai engine — it must appear in every
 - [ ] Front matter roman, body arabic (for report/thesis).
 - [ ] Every `\chapter*` that belongs in the TOC has `\addcontentsline`.
 - [ ] Figures use `[H]`; missing images use a placeholder box so it still compiles.
+- [ ] **No orphan pages** — skim the rendered PDF for any page (or chapter ending) that
+  holds only 1–2 lines; if found, fix per §4.3 (don't leave it).
+- [ ] **Every figure sits on the same page as its referring paragraph and its caption** —
+  spot-check each `รูปที่ x.x`; relocate the float in the source if it has drifted (§7.6).
+- [ ] Build artifacts (`.aux`/`.log`/...) handled per the user's choice from §9 Q11 —
+  cleaned up by default, kept only if asked (§13).
 
 ---
 
@@ -432,6 +464,8 @@ profile overrides from §8.
 \usepackage[a4paper,margin=2.54cm]{geometry}
 \setlength{\parindent}{1.5cm}                 % traditional Thai indent
 \setlength{\emergencystretch}{2em}\tolerance=2000
+\widowpenalty=10000\clubpenalty=10000         % no 1-2 line orphans at page breaks (§4.3)
+\raggedbottom                                 % let pages end at natural height
 
 \begin{document}
 นี่คือเอกสารภาษาไทยที่จัดหน้าอย่างถูกต้อง โดยข้อความภาษาไทยจะตัดบรรทัดตาม
@@ -450,3 +484,43 @@ profile overrides from §8.
   `geometry`, `titlesec`, `fancyhdr`, `tocloft`, `float`, `array`, `booktabs`, `longtable`,
   `tabularx` available.
 - Optional: `images/logo.png` (title page / letterhead).
+
+---
+
+## 13. After rendering: build artifacts & cleanup
+
+Every `xelatex` run leaves files behind that most users never need to see. Know what they
+are so you can explain them in one sentence rather than alarm the user with a folder full
+of unfamiliar extensions:
+
+| File | What it is | Safe to delete after a successful PDF? |
+|---|---|---|
+| `.aux` | Cross-reference data (labels, citations, TOC entries) — read back on the *next* compile | Yes — regenerated every run |
+| `.log` | The full compile transcript (warnings, overfull boxes, font loads) | Yes, unless you're about to debug a warning |
+| `.toc` / `.lof` / `.lot` | Table of contents / list of figures / list of tables source data | Yes — regenerated every run |
+| `.out` | PDF bookmark/hyperref data | Yes — regenerated |
+| `.synctex.gz` | Editor↔PDF jump-to-source sync (TeXstudio/VS Code) | Keep only if the user edits in an IDE that uses SyncTeX |
+| `.fls` / `.fdb_latexmk` | `latexmk` dependency cache | Keep only if doing repeated `latexmk` builds (speeds up incremental compiles) |
+
+**Default behavior: remove these after a successful render, keep only the `.tex` source
+and the `.pdf` output.** Reasoning: a normal user (writing a report, not debugging LaTeX)
+has no use for them, and they regenerate automatically on the next compile — deleting them
+loses nothing. **Exceptions — ask first, don't assume:**
+- The user is mid-troubleshooting a warning/error → keep `.log` until it's resolved.
+- The user compiles repeatedly during editing (an IDE workflow) → keep `.synctex.gz` /
+  `.fls` so tooling stays fast; deleting them just forces a slower rebuild next time.
+- The user explicitly says "leave the build files" → keep everything, no judgment needed.
+
+**How to clean up** (after confirming the PDF compiled — never delete before verifying
+the render succeeded, since `.log` is the only record of *why* a failed compile failed):
+```powershell
+# Windows / PowerShell — keep .tex and .pdf, remove the rest
+Remove-Item *.aux,*.log,*.toc,*.lof,*.lot,*.out,*.synctex.gz -ErrorAction SilentlyContinue
+```
+```bash
+# macOS / Linux
+rm -f *.aux *.log *.toc *.lof *.lot *.out *.synctex.gz
+```
+If unsure whether the user wants this, **ask once** ("I'll remove the `.aux`/`.log`/...
+build files now that the PDF compiled cleanly — keep them instead?") rather than silently
+deleting or silently leaving clutter — both are easy to get wrong on a first guess.

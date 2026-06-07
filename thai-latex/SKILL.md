@@ -19,7 +19,12 @@ locale + stacked-mark leading). Get that right and everything else is preference
    changes the output; default the rest and state the defaults.
 3. **Generate** from the engine preamble (`assets/preamble-minimal.tex`) plus the profile
    overrides in reference §8.
-4. **Run the pre-flight checklist** (reference §11) before declaring the document done.
+4. **Run the pre-flight checklist** (reference §11) before declaring the document done —
+   it now also covers orphan/widow pages, figure-caption co-location, and artifact cleanup.
+5. **After a successful render**, clean up `.aux`/`.log`/`.toc`/... by default (the user
+   only asked for a PDF) — but ask first if they're mid-debugging or use an IDE/`latexmk`
+   workflow that benefits from keeping them. See reference §13 for what each file is, the
+   default cleanup commands, and when to keep them instead.
 
 ## The non-negotiable engine (every Thai document, identical)
 
@@ -91,3 +96,7 @@ See `reference/SETUP.md` for the full decision tree, per-OS commands, and verifi
 - Tofu boxes / blank Thai glyphs → font not found or not a Unicode engine → check `Path=fonts/`,
   the TTFs exist, compile with xelatex.
 - Year off by 543 → BE/CE confusion → BE = CE + 543.
+- A page/chapter ends with just 1–2 stray lines, or a figure lands on a different page
+  than the paragraph that introduces it → see reference §4.3 / §7.6 — fix the cause
+  (reflow text, relocate the float, `\widowpenalty`/`\raggedbottom`), don't paper over it
+  with raw `\vspace`.
