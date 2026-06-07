@@ -1,0 +1,32 @@
+%!TEX TS-program = xelatex
+% Minimal Thai engine, distilled. Start here for a new document, then add the
+% profile overrides from reference/thai-doc-knowledge.md §8. Compile with xelatex, TWICE.
+\documentclass[a4paper,12pt]{report}
+\usepackage[fontsize=16pt]{fontsize}          % 16pt = Thai standard
+
+% --- Thai engine: font + Unicode + word-break ---
+\usepackage{fontspec}
+\setmainfont{TH-Sarabun-New}[
+    Path=fonts/, Extension=.ttf,
+    UprightFont=*-Regular, BoldFont=*-Bold,
+    ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic,
+    Mapping=tex-text]
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip = 0pt plus 0.1pt minus 0.1pt
+
+% --- Thai names (LaTeX defaults are English) ---
+\renewcommand{\figurename}{รูปที่}
+\renewcommand{\tablename}{ตารางที่}
+\renewcommand{\contentsname}{สารบัญ}
+
+% --- spacing & geometry ---
+\usepackage{setspace}\setstretch{1.3}
+\usepackage[a4paper,margin=2.54cm]{geometry}
+\setlength{\parindent}{1.5cm}                 % traditional Thai indent
+\setlength{\emergencystretch}{2em}\tolerance=2000
+
+\begin{document}
+นี่คือเอกสารภาษาไทยที่จัดหน้าอย่างถูกต้อง โดยข้อความภาษาไทยจะตัดบรรทัดตาม
+ขอบเขตของคำโดยอัตโนมัติ และเว้นวรรคเฉพาะที่จุดจบประโยคหรือก่อนคำภาษาอังกฤษ
+อย่างคำว่า LaTeX และ Thai ได้อย่างเหมาะสม
+\end{document}

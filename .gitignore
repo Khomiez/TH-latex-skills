@@ -1,0 +1,21 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.bbl
+*.blg
+
+# Font binaries are not redistributed here (see assets/fonts/README.md)
+*.ttf
+*.otf
+
+# OS cruft
+.DS_Store
+Thumbs.db
