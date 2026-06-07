@@ -19,6 +19,13 @@
 - **Curly quotes / dashes wrong** → ensure `Mapping=tex-text` on the main font.
 - **TOC missing a starred chapter** → add `\addcontentsline{toc}{chapter}{...}` after the
   `\chapter*`.
+- **Page 1 looks top-heavy / body starts too far down** → the in-line title/author/abstract
+  header (profile C) is using titlepage-style elastic `\vspace*{...fil}` springs sized for a
+  standalone page → switch to fixed, compact spacing per [`components.md`](components.md) §7.1b.
+- **A section heading lands alone near the bottom of a page, or a reader would have to flip
+  mid-thought to continue** → stranded section start → reflow the surrounding content or let
+  the heading fall to the next page per [`writing-and-rhythm.md`](writing-and-rhythm.md) §4.4
+  — don't force it with `\newpage`/`\vspace`.
 
 ---
 
@@ -37,6 +44,13 @@
 - [ ] Figures use `[H]`; missing images use a placeholder box so it still compiles.
 - [ ] **No orphan pages** — skim the rendered PDF for any page (or chapter ending) that
   holds only 1–2 lines; if found, fix per [`writing-and-rhythm.md`](writing-and-rhythm.md) §4.3.
+- [ ] **No stranded section starts** — for every section/chapter heading, check it isn't
+  landing alone near a page bottom, separated from its opening content; picture handing the
+  printed page to a reader — would they have to flip mid-thought? If so, fix per
+  [`writing-and-rhythm.md`](writing-and-rhythm.md) §4.4.
+- [ ] **Page-1 header isn't top-heavy** (journal/conference papers, profile C) — the
+  title/author/abstract block should leave the body a fair share of page 1, not shove it
+  down with title-page-style elastic spacing; see [`components.md`](components.md) §7.1b.
 - [ ] **Every figure sits on the same page as its referring paragraph and its caption** —
   spot-check each `รูปที่ x.x`; relocate the float in the source if it has drifted
   ([`components.md`](components.md) §7.6).

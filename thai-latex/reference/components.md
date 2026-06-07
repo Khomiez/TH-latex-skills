@@ -8,6 +8,26 @@ look). Stack a Thai title line (`\Large\bfseries`) over an English line. Use an 
 vertical spring `\vspace*{0pt plus 3fil}` between blocks so the page balances regardless of
 content height.
 
+## 7.1b In-line paper header (journal/conference, profile C — not a separate page)
+A journal/conference paper's title/author/affiliation/abstract block sits **at the top of
+page 1, directly above the body text** — it is not a standalone `titlepage`. Treat it as
+part of the first page's vertical budget, not a page of its own:
+- **Don't reuse titlepage techniques here.** The elastic `\vspace*{0pt plus 3fil}` springs
+  and `\Large`/`\LARGE` stacking from §7.1 are sized for a page that holds *only* the title
+  block; on an in-line header they balloon and shove the abstract — and then the body —
+  needlessly far down, leaving page 1 looking top-heavy and sparse.
+- Keep the block **compact and fixed-height**: modest, deliberate sizes (e.g. title
+  `\large\bfseries`, authors/affiliations in body size or smaller), small fixed `\vspace`
+  between title → authors → abstract, and a `\par\vspace{1em}` (not a spring) before the
+  body starts.
+- **Two-column venues:** use `\twocolumn[...]` to typeset the title/author/abstract block
+  spanning both columns, then let the body flow two-up immediately below it — this is the
+  standard ECTI/NCIT pattern and keeps the header from eating a disproportionate share of
+  page 1.
+- After rendering, **check how much of page 1 the header consumes** before declaring done —
+  if the body's first section barely starts before the page ends, the header is too tall;
+  tighten its spacing rather than letting the body's first section get stranded (§4.4).
+
 ## 7.2 Aligned fill-in info lines (verbatim — reuse as-is)
 Right-aligns a Thai+English label and leaves a left-aligned value slot, all centred:
 ```latex

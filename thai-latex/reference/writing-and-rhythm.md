@@ -60,3 +60,19 @@ before declaring a document done, and fix the *cause*, not just the symptom:
   it with raw `\vspace` hacks that crumble when content changes.
 - Re-render and re-check after every fix — moving one paragraph can cascade and create a
   new orphan two pages later.
+
+**4.4 Section starts — think like the printed page.** Before emitting `\section`/`\chapter`,
+judge how it will land, not just whether it compiles:
+- Estimate how much space is left on the current page versus how much the section's
+  *opening* needs (heading + first paragraph, or heading + first figure). A heading stranded
+  alone on the last 2–3 lines of a page — orphaned from the content it introduces — is as
+  much a defect as a 1-line trailing paragraph (§4.3); `\clubpenalty=10000` discourages it,
+  but verify in the render rather than trusting the penalty alone.
+- The test: **if this were printed and handed to someone, would they have to flip the page
+  mid-sentence or mid-thought just to keep reading?** If yes, fix the *content flow* — tighten
+  or extend a paragraph in the section above so the break lands at a natural sentence/clause
+  boundary, or let the heading fall cleanly to the top of the next page — never paper over it
+  with raw `\vspace` or a blanket `\newpage` before every heading (that wastes space and reads
+  as mechanical in print; reserve forced breaks for genuinely awkward landings).
+- Re-render and re-check after each fix — like widows/orphans, moving one section's break
+  point can cascade into the next.
